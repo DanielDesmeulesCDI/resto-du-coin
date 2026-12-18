@@ -9,14 +9,13 @@ function FormulaireAjoutPlat() {
         useState('Plats principaux');
     const [nouveauPrix, setNouveauPrix] = useState('');
 
-    const handleAjoutPlat = (e) => {
+    const handleAjoutPlat = async (e) => {
         // Empêche le rechargement de la page
         e.preventDefault();
 
         if (!nouveauNom.trim() || !nouveauPrix) return;
 
         const nouveauPlat = {
-            id: Date.now(),
             nom: nouveauNom,
             categorie: nouvelleCategorie,
             prix: parseFloat(nouveauPrix),
@@ -24,10 +23,11 @@ function FormulaireAjoutPlat() {
         };
 
         // Permet à App.jsx d'obtenir le plat à ajouter
-        ajouterPlat(nouveauPlat);
-
-        setNouveauNom('');
-        setNouveauPrix('');
+        const platAjoute = await ajouterPlat(nouveauPlat);
+        if (platAjoute) {
+            setNouveauNom('');
+            setNouveauPrix('');
+        }
     };
 
     return (

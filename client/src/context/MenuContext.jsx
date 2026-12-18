@@ -1,26 +1,60 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import { plats as platsInitiaux } from '../data/menu';
+//import { plats as platsInitiaux } from '../data/menu';
 
 const MenuContext = createContext();
 
 export function MenuProvider({ children }) {
 
-    const [listePlats, setListePlats] = useState(() => {
-        const sauvegarde = localStorage.getItem('resto_menu');
-        return sauvegarde ? JSON.parse(sauvegarde) : platsInitiaux;
-    });
+    const [listePlats, setListePlats] = useState([]);
+    const [chargement, setChargement] = useState(true);
+    const [erreur, setErreur] = useState(null);
 
     useEffect(() => {
-        localStorage.setItem('resto_menu', JSON.stringify(listePlats));
-    }, [listePlats]);
+        const chargerPlats = async () => {
+            try {
+                const reponse = await fetch('http://localhost:3000/api/plats');
+                if (!reponse.ok) throw new Error('Erreur lors du chargement du menu');
+                const donnees = await reponse.json();
+                setListePlats(donnees);
+            } catch (err) {
+                setErreur(err.message);
+            } finally {
+                setChargement(false);
+            }
+        };
 
-    const ajouterPlat = (nouveauPlat) => {
-        setListePlats([...listePlats, nouveauPlat]);
+        chargerPlats();
+    }, []);
+
+    const ajouterPlat = async (nouveauPlat) => {
+        try {
+            const reponse = await fetch('http://localhost:3000/api/plats', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(nouveauPlat),
+            });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de l'ajout du plat");
+            }
+
+            const platAjoute = await reponse.json();
+            setListePlats((platsActuels) => [...platsActuels, platAjoute]);
+            setErreur(null);
+            return platAjoute;
+        } catch (err) {
+            setErreur(err.message);
+            return null;
+        }
     };
 
     return (
         <MenuContext.Provider value={{
             listePlats,
+            chargement,
+            erreur,
             ajouterPlat,
         }}>
             {children}
