@@ -50,12 +50,33 @@ export function MenuProvider({ children }) {
         }
     };
 
+    const supprimerPlat = async (id) => {
+        try {
+            const reponse = await fetch(`http://localhost:3000/api/plats/${id}`, {
+                method: 'DELETE',
+            });
+
+            if (!reponse.ok) {
+                throw new Error('Erreur lors de la suppression du plat');
+            }
+
+            setListePlats((platsActuels) =>
+                platsActuels.filter((plat) => plat.id !== id)
+            );
+            setErreur(null);
+        } catch (err) {
+            setErreur(err.message);
+        }
+    };
+
     return (
         <MenuContext.Provider value={{
             listePlats,
+            plats: listePlats,
             chargement,
             erreur,
             ajouterPlat,
+            supprimerPlat,
         }}>
             {children}
         </MenuContext.Provider>

@@ -163,11 +163,21 @@ h2 {
   margin: 15px 0;
 }
 
+.liste-suppression-plats {
+  list-style: none;
+  margin: 15px 0;
+}
+
 .item-panier {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid #eee;
+}
+
+.item-suppression-plat {
+  gap: 12px;
 }
 
 .panier-total {
