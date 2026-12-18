@@ -12,7 +12,7 @@ export function MenuProvider({ children }) {
     useEffect(() => {
         const chargerPlats = async () => {
             try {
-                const reponse = await fetch('http://localhost:3000/api/plats');
+                const reponse = await fetch('/api/plats');
                 if (!reponse.ok) throw new Error('Erreur lors du chargement du menu');
                 const donnees = await reponse.json();
                 setListePlats(donnees);
@@ -28,7 +28,7 @@ export function MenuProvider({ children }) {
 
     const ajouterPlat = async (nouveauPlat) => {
         try {
-            const reponse = await fetch('http://localhost:3000/api/plats', {
+            const reponse = await fetch('/api/plats', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -52,7 +52,7 @@ export function MenuProvider({ children }) {
 
     const supprimerPlat = async (id) => {
         try {
-            const reponse = await fetch(`http://localhost:3000/api/plats/${id}`, {
+            const reponse = await fetch(`/api/plats/${id}`, {
                 method: 'DELETE',
             });
 
@@ -71,7 +71,7 @@ export function MenuProvider({ children }) {
 
     const modifierPlat = async (id, modifications) => {
         try {
-            const reponse = await fetch(`http://localhost:3000/api/plats/${id}`, {
+            const reponse = await fetch(`/api/plats/${id}`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
