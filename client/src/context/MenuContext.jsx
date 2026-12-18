@@ -69,6 +69,34 @@ export function MenuProvider({ children }) {
         }
     };
 
+    const modifierPlat = async (id, modifications) => {
+        try {
+            const reponse = await fetch(`http://localhost:3000/api/plats/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(modifications),
+            });
+
+            if (!reponse.ok) {
+                throw new Error('Erreur lors de la modification du plat');
+            }
+
+            const platModifie = await reponse.json();
+            setListePlats((platsActuels) =>
+                platsActuels.map((plat) =>
+                    plat.id === id ? platModifie : plat
+                )
+            );
+            setErreur(null);
+            return platModifie;
+        } catch (err) {
+            setErreur(err.message);
+            return null;
+        }
+    };
+
     return (
         <MenuContext.Provider value={{
             listePlats,
@@ -77,6 +105,7 @@ export function MenuProvider({ children }) {
             erreur,
             ajouterPlat,
             supprimerPlat,
+            modifierPlat,
         }}>
             {children}
         </MenuContext.Provider>

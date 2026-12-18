@@ -74,6 +74,27 @@ app.delete("/api/plats/:id", (req, res) => {
   return res.status(200).json({ message: "Plat supprimé avec succès." });
 });
 
+app.patch("/api/plats/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const plat = plats.find((item) => item.id === id);
+
+  if (!plat) {
+    return res.status(404).json({ message: "Plat introuvable." });
+  }
+
+  const { prix, populaire } = req.body ?? {};
+
+  if (prix !== undefined) {
+    plat.prix = prix;
+  }
+
+  if (populaire !== undefined) {
+    plat.populaire = populaire;
+  }
+
+  return res.json(plat);
+});
+
 app.listen(PORT, () => {
   console.log(`API disponible sur le port ${PORT}`);
 });
