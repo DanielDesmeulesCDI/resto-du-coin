@@ -95,8 +95,11 @@ app.patch("/api/plats/:id", (req, res) => {
   return res.json(plat);
 });
 
-app.listen(PORT, () => {
-  console.log(`API disponible sur le port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    console.log(`API disponible sur le port ${PORT}`);
+  });
+}
 
 export { app, plats };
+export default app;
