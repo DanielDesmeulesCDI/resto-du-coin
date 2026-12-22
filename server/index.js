@@ -1,45 +1,51 @@
 import cors from "cors";
 import express from "express";
+import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
 const app = express();
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 const PORT = 3000;
 
 app.use(cors());
 app.use(express.json());
 
-const plats = [
-  {
-    id: 1,
-    nom: "Burger Resto du Coin",
-    categorie: "Plats principaux",
-    prix: 16.5,
-    populaire: true,
-  },
-  {
-    id: 2,
-    nom: "Poutine du Coin",
-    categorie: "Plats principaux",
-    prix: 13.99,
-    populaire: true,
-  },
-];
-
-app.get("/api/plats", (req, res) => {
-  res.json(plats);
-});
-
-app.get("/api/plats/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const plat = plats.find((item) => item.id === id);
-
-  if (!plat) {
-    return res.status(404).json({ message: "Plat introuvable." });
+app.get('/api/plats', async (req, res) => {
+  try {
+    const plats = await prisma.plat.findMany({
+      orderBy: { id: 'asc' },
+    });
+    res.json(plats);
+  } catch (err) {
+    console.error('Erreur détaillée :', err);
+    res.status(500).json({ message: 'Erreur serveur lors de la récupération.' });
   }
-
-  return res.json(plat);
 });
 
-app.post("/api/plats", (req, res) => {
+app.get("/api/plats/:id", async (req, res) => {
+  const id = Number(req.params.id);
+ 
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ message: "ID invalide." });
+  }
+  try {
+    const plat = await prisma.plat.findUnique({
+      where: { id },
+    });
+
+    if (!plat) {
+      return res.status(404).json({ message: "Plat introuvable." });
+    }
+    return res.json(plat);
+  } catch (err) {
+    console.error("Erreur lors de la récupération du plat :", err);
+    return res.status(500).json({ message: "Erreur serveur." });
+  }
+});
+
+app.post("/api/plats", async (req, res) => {
   const { nom, categorie, prix, populaire } = req.body ?? {};
 
   if (typeof nom !== "string" || nom.trim() === "") {
@@ -50,49 +56,81 @@ app.post("/api/plats", (req, res) => {
     return res.status(400).json({ message: "Le prix doit être supérieur à 0." });
   }
 
-  const nouveauPlat = {
-    id: Date.now(),
-    nom: nom.trim(),
-    categorie,
-    prix,
-    populaire,
-  };
+  try {
+    const nouveauPlat = await prisma.plat.create({
+      data: {
+        nom: nom.trim(),
+        categorie: categorie || "Plats principaux",
+        prix,
+        populaire: Boolean(populaire),
+      },
+    });
 
-  plats.push(nouveauPlat);
-  return res.status(201).json(nouveauPlat);
+    return res.status(201).json(nouveauPlat);
+  } catch (err) {
+    console.error("Erreur lors de la création du plat :", err);
+    return res.status(500).json({ message: "Erreur serveur lors de la création." });
+  }
 });
 
-app.delete("/api/plats/:id", (req, res) => {
+app.delete("/api/plats/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const index = plats.findIndex((plat) => plat.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({ message: "Plat introuvable." });
+ 
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ message: "ID invalide." });
   }
 
-  plats.splice(index, 1);
-  return res.status(200).json({ message: "Plat supprimé avec succès." });
+  try {
+    await prisma.plat.delete({
+      where: { id },
+    });
+
+    return res.status(200).json({ message: "Plat supprimé avec succès." });
+  } catch (err) {
+    // Code d'erreur Prisma P2025 : l'enregistrement à supprimer n'existe pas
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Plat introuvable." });
+    }
+
+    console.error("Erreur lors de la suppression du plat :", err);
+    return res.status(500).json({ message: "Erreur serveur lors de la suppression." });
+  }
 });
 
-app.patch("/api/plats/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const plat = plats.find((item) => item.id === id);
 
-  if (!plat) {
-    return res.status(404).json({ message: "Plat introuvable." });
+app.patch("/api/plats/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ message: "ID invalide." });
   }
 
   const { prix, populaire } = req.body ?? {};
+  const modifications = {};
 
   if (prix !== undefined) {
-    plat.prix = prix;
+    modifications.prix = prix;
   }
 
   if (populaire !== undefined) {
-    plat.populaire = populaire;
+    modifications.populaire = populaire;
   }
 
-  return res.json(plat);
+  try {
+    const plat = await prisma.plat.update({
+      where: { id },
+      data: modifications,
+    });
+
+    return res.json(plat);
+  } catch (err) {
+    if (err.code === "P2025") {
+      return res.status(404).json({ message: "Plat introuvable." });
+    }
+
+    console.error("Erreur lors de la modification du plat :", err);
+    return res.status(500).json({ message: "Erreur serveur lors de la modification." });
+  }
 });
 
 if (process.env.NODE_ENV !== 'test') {
@@ -101,5 +139,5 @@ if (process.env.NODE_ENV !== 'test') {
   });
 }
 
-export { app, plats };
+export { app };
 export default app;
