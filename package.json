@@ -1,0 +1,9 @@
+{
+  "name": "resto-du-coin",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix client install && npm --prefix client run build && npm --prefix server install",
+    "migrate": "npm --prefix server run migrate",
+    "start": "npm --prefix server run migrate && npm --prefix server start"
+  }
+}

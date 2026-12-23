@@ -3,11 +3,12 @@ import express from "express";
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { configurerClientStatique } from './client.js';
 
 const app = express();
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -132,6 +133,8 @@ app.patch("/api/plats/:id", async (req, res) => {
     return res.status(500).json({ message: "Erreur serveur lors de la modification." });
   }
 });
+
+configurerClientStatique(app);
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
