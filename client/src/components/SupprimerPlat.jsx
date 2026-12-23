@@ -1,19 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMenu } from '../context/MenuContext';
 
 function SupprimerPlat() {
     const { plats, supprimerPlat, modifierPlat } = useMenu();
     const [prixModifies, setPrixModifies] = useState({});
-
-    useEffect(() => {
-        setPrixModifies((prixActuels) => {
-            const nouveauxPrix = {};
-            plats.forEach((plat) => {
-                nouveauxPrix[plat.id] = prixActuels[plat.id] ?? plat.prix;
-            });
-            return nouveauxPrix;
-        });
-    }, [plats]);
 
     const modifierPrix = async (plat) => {
         const prix = parseFloat(prixModifies[plat.id]);
